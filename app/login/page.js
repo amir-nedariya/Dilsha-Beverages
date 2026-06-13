@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
@@ -20,6 +20,12 @@ export default function LoginPage() {
     setError(''); // clear error when typing
   };
 
+  useEffect(() => {
+    if (localStorage.getItem('token')) {
+      router.push('/dashboard');
+    }
+  }, [router]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
@@ -38,6 +44,7 @@ export default function LoginPage() {
     }
 
     if (mobile === '9999999999' && password === '123456') {
+      localStorage.setItem('token', 'authenticated_user_token');
       router.push('/dashboard');
     } else {
       setError('Invalid credentials. Use 9999999999 and 123456.');
@@ -50,7 +57,10 @@ export default function LoginPage() {
         
         {/* Header Section */}
         <div className="flex items-center gap-5 mb-8">
-          <div className="w-[60px] h-[60px] bg-gradient-to-br from-[#a35cf4] to-[#6347f8] rounded-[14px] flex items-center justify-center shadow-[0_4px_10px_rgba(99,71,248,0.2)]">
+          <div 
+            className="w-[60px] h-[60px] rounded-[14px] flex items-center justify-center shadow-lg"
+            style={{ backgroundColor: 'var(--primary)' }}
+          >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="white"/>
               <path d="M2 17L12 22L22 17" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -126,7 +136,11 @@ export default function LoginPage() {
           </div>
 
           {/* Submit Button */}
-          <button type="submit" className="bg-[#2b3b8c] hover:bg-[#1e2a66] text-white py-[0.85rem] rounded-md text-base font-semibold transition-colors duration-200 mt-4 flex items-center justify-center border-none cursor-pointer">
+          <button 
+            type="submit" 
+            className="text-white py-[0.85rem] rounded-md text-base font-semibold transition-all duration-200 mt-4 flex items-center justify-center border-none cursor-pointer hover:-translate-y-0.5 hover:shadow-lg hover:opacity-90"
+            style={{ backgroundColor: 'var(--primary)' }}
+          >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
