@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
+import { CustomerProvider } from '../context/CustomerContext';
+
 export default function DashboardLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -27,21 +29,22 @@ export default function DashboardLayout({ children }) {
   if (!isLoaded) return null;
 
   return (
-    <div className="flex min-h-screen bg-[#f1f4f9]">
-      {/* Mobile overlay */}
-      {isMobileSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 md:hidden transition-opacity"
-          onClick={() => setIsMobileSidebarOpen(false)}
-        />
-      )}
+    <CustomerProvider>
+      <div className="flex min-h-screen transition-colors duration-300" style={{ backgroundColor: 'var(--primary-bg, #f1f4f9)' }}>
+        {/* Mobile overlay */}
+        {isMobileSidebarOpen && (
+          <div 
+            className="fixed inset-0 bg-black/50 z-40 md:hidden transition-opacity"
+            onClick={() => setIsMobileSidebarOpen(false)}
+          />
+        )}
 
       {/* Sidebar */}
       <div 
-        className={`border-r border-white/10 flex-col py-6 shrink-0 fixed inset-y-0 left-0 z-50 transform transition-all duration-300 ease-in-out md:relative flex ${isMobileSidebarOpen ? 'translate-x-0 w-[260px] px-4' : '-translate-x-full w-[260px] px-4'} ${isSidebarCollapsed ? 'md:w-[88px] md:px-3 md:translate-x-0' : 'md:w-[260px] md:px-4 md:translate-x-0'}`}
+        className={`flex-col py-6 shrink-0 fixed inset-y-0 left-0 z-50 transform transition-all duration-300 ease-in-out md:relative flex ${isMobileSidebarOpen ? 'translate-x-0 w-[260px] pl-4 pr-0' : '-translate-x-full w-[260px] pl-4 pr-0'} ${isSidebarCollapsed ? 'md:w-[88px] md:pl-3 md:pr-0 md:translate-x-0' : 'md:w-[260px] md:pl-4 md:pr-0 md:translate-x-0'}`}
         style={{ backgroundColor: 'var(--primary)', color: 'white' }}
       >
-        <div className={`flex items-center pb-8 px-2 font-bold text-white ${isSidebarCollapsed ? 'justify-center' : 'justify-between text-[1.25rem]'}`}>
+        <div className={`flex items-center pb-8 pl-2 pr-4 font-bold text-white ${isSidebarCollapsed ? 'justify-center pr-3' : 'justify-between text-[1.25rem]'}`}>
           <div className="flex items-center gap-3 overflow-hidden">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="rounded-lg p-1 shrink-0 bg-white/20">
             <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="white" />
@@ -63,14 +66,12 @@ export default function DashboardLayout({ children }) {
             <Link 
               href="/dashboard"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'gap-3 px-4'} py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard' ? 'text-white bg-white/20' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center pl-0' : 'gap-3 pl-4'} py-3 font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard' ? 'nav-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent rounded-lg mr-4'}`}
               title="Dashboard"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                <rect x="3" y="3" width="7" height="7"></rect>
-                <rect x="14" y="3" width="7" height="7"></rect>
-                <rect x="14" y="14" width="7" height="7"></rect>
-                <rect x="3" y="14" width="7" height="7"></rect>
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
               </svg>
               {!isSidebarCollapsed && <span className="whitespace-nowrap transition-opacity duration-300">Dashboard</span>}
             </Link>
@@ -79,7 +80,7 @@ export default function DashboardLayout({ children }) {
             <Link 
               href="/dashboard/customers"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'gap-3 px-4'} py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/customers' ? 'text-white bg-white/20' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center pl-0' : 'gap-3 pl-4'} py-3 font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/customers' ? 'nav-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent rounded-lg mr-4'}`}
               title="Customer Management"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
@@ -95,7 +96,7 @@ export default function DashboardLayout({ children }) {
             <Link 
               href="/dashboard/appearance"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'gap-3 px-4'} py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/appearance' ? 'text-white bg-white/20' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center pl-0' : 'gap-3 pl-4'} py-3 font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/appearance' ? 'nav-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent rounded-lg mr-4'}`}
               title="Appearance"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
@@ -110,6 +111,20 @@ export default function DashboardLayout({ children }) {
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
               </svg>
               {!isSidebarCollapsed && <span className="whitespace-nowrap transition-opacity duration-300">Appearance</span>}
+            </Link>
+          </li>
+          <li>
+            <Link 
+              href="/dashboard/settings"
+              onClick={() => setIsMobileSidebarOpen(false)}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center pl-0' : 'gap-3 pl-4'} py-3 font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/settings' ? 'nav-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent rounded-lg mr-4'}`}
+              title="Settings"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              {!isSidebarCollapsed && <span className="whitespace-nowrap transition-opacity duration-300">Settings</span>}
             </Link>
           </li>
         </ul>
@@ -146,7 +161,7 @@ export default function DashboardLayout({ children }) {
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
-            <div>{pathname === '/dashboard' ? 'Overview' : pathname === '/dashboard/appearance' ? 'Appearance' : 'Customer Management'}</div>
+            <div>{pathname === '/dashboard' ? 'Overview' : pathname === '/dashboard/appearance' ? 'Appearance' : pathname === '/dashboard/settings' ? 'Settings' : 'Customer Management'}</div>
           </div>
           <button
             onClick={handleLogout}
@@ -166,6 +181,7 @@ export default function DashboardLayout({ children }) {
           {children}
         </div>
       </div>
-    </div>
+      </div>
+    </CustomerProvider>
   );
 }

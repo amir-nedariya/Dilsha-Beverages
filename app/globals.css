@@ -20,3 +20,29 @@ body {
   padding: 0;
 }
 
+.nav-item-active {
+  background-color: var(--primary-bg, #f1f4f9);
+  color: var(--primary) !important;
+  border-radius: 24px 0 0 24px;
+  position: relative;
+}
+
+.nav-item-active::before,
+.nav-item-active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.nav-item-active::before {
+  top: -24px;
+  background: radial-gradient(circle at top left, transparent 23.5px, var(--primary-bg, #f1f4f9) 24px);
+}
+
+.nav-item-active::after {
+  bottom: -24px;
+  background: radial-gradient(circle at bottom left, transparent 23.5px, var(--primary-bg, #f1f4f9) 24px);
+}
