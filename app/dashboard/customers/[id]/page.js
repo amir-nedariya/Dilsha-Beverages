@@ -12,6 +12,13 @@ const getBottleColor = (type) => {
   return 'bg-blue-50 text-blue-600 border-blue-200'; // Default
 };
 
+const availableBottleTypes = [
+  { type: '20L Jar', rate: 40 },
+  { type: '1L Water Bottle', rate: 15 },
+  { type: '500ml Water Bottle', rate: 10 },
+  { type: '10L Jar', rate: 25 },
+];
+
 export default function CustomerLedgerPage({ params }) {
   const router = useRouter();
   const { id } = use(params);
@@ -24,10 +31,11 @@ export default function CustomerLedgerPage({ params }) {
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
   const [ledgerForm, setLedgerForm] = useState({
     date: '',
-    delivered: 0,
-    emptyReturned: 0,
-    payment: 0
+    delivered: '',
+    emptyReturned: '',
+    payment: ''
   });
+  const [historyView, setHistoryView] = useState('grid');
 
   useEffect(() => {
     if (!currentCustomer) {
@@ -43,52 +51,30 @@ export default function CustomerLedgerPage({ params }) {
 
   const filteredRecords = currentCustomer?.records?.filter(r => r.date.startsWith(selectedMonth)) || [];
 
-  const calculateLedgerSummary = (records, rate) => {
+  const calculateLedgerSummary = (records) => {
     if (!records) return { totalDelivered: 0, totalBilled: 0, totalPaid: 0, balance: 0 };
     const totalDelivered = records.reduce((sum, r) => sum + (Number(r.delivered) || 0), 0);
-    const totalBilled = totalDelivered * Number(rate);
+    const totalBilled = records.reduce((sum, r) => {
+      const recordRate = r.rate !== undefined ? Number(r.rate) : Number(currentCustomer.rate);
+      return sum + ((Number(r.delivered) || 0) * recordRate);
+    }, 0);
     const totalPaid = records.reduce((sum, r) => sum + (Number(r.payment) || 0), 0);
     const balance = totalBilled - totalPaid;
     return { totalDelivered, totalBilled, totalPaid, balance };
   };
 
-  const currentSummary = calculateLedgerSummary(filteredRecords, currentCustomer.rate);
+  const currentSummary = calculateLedgerSummary(filteredRecords);
 
   const handleAddRecord = (e) => {
     e.preventDefault();
     addRecord(currentCustomer.id, ledgerForm);
-    setLedgerForm(prev => ({ ...prev, delivered: 0, emptyReturned: 0, payment: 0 }));
+    setLedgerForm({ date: todayDate || new Date().toISOString().split('T')[0], bottleType: currentCustomer.bottleType, rate: currentCustomer.rate, delivered: '', emptyReturned: '', payment: '' });
     setIsRecordModalOpen(false);
   };
 
   return (
     <div className="flex flex-col -m-4 md:-m-8 h-[calc(100vh-70px)] md:h-[calc(100vh-88px)] animate-in fade-in duration-300">
-      {/* Header */}
-      <div className="bg-white py-3 px-5 sm:py-4 sm:px-8 flex items-center shadow-sm z-10 shrink-0 border-b border-[#eaedf3] gap-4 sm:gap-6 overflow-x-auto">
-        <button onClick={() => router.push('/dashboard/customers')} className="shrink-0 flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-[#1e2a52] shadow-sm border border-gray-200 font-bold group">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:-translate-x-1 transition-transform"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-          Back
-        </button>
-        
-        <div className="flex flex-nowrap items-center gap-2 sm:gap-3 shrink-0">
-          <div className="flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 shadow-sm border border-gray-200">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            {currentCustomer.name}
-          </div>
-          <div className="flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 shadow-sm border border-gray-200">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-            {currentCustomer.mobile}
-          </div>
-          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold shadow-sm border ${getBottleColor(currentCustomer.bottleType)}`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15.2 22H8.8a2 2 0 0 1-2-1.79L5 3h14l-1.81 17.21A2 2 0 0 1 15.2 22Z"></path><path d="M14.5 3v-2h-5v2"></path></svg>
-            {currentCustomer.bottleType}
-          </div>
-          <div className="flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-full text-sm font-bold text-emerald-700 shadow-sm border border-emerald-200">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            Rate: ₹{currentCustomer.rate}/L
-          </div>
-        </div>
-      </div>
+      {/* Content Area (Header moved to global layout) */}
 
       <div className="flex-1 overflow-y-auto bg-[#f1f4f9] p-4 sm:p-8 border-x-0 border-t-0 border-b-0 border-[#eaedf3]">
         <div className="w-full mx-auto space-y-6">
@@ -125,6 +111,14 @@ export default function CustomerLedgerPage({ params }) {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 rounded-xl border border-[#eaedf3] shadow-sm gap-4">
               <h3 className="text-lg font-bold text-[#1e2a52] m-0 shrink-0">Detailed Ledger</h3>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                <div className="flex bg-gray-100 p-1 rounded-lg w-full sm:w-auto justify-center sm:justify-start">
+                  <button onClick={() => setHistoryView('list')} title="List View" className={`flex-1 sm:flex-none px-3.5 py-2 text-sm font-semibold rounded-md transition-all flex justify-center items-center ${historyView === 'list' ? 'bg-white shadow-sm text-[#1e2a52]' : 'text-gray-500 hover:text-[#1e2a52]'}`}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                  </button>
+                  <button onClick={() => setHistoryView('grid')} title="Grid View" className={`flex-1 sm:flex-none px-3.5 py-2 text-sm font-semibold rounded-md transition-all flex justify-center items-center ${historyView === 'grid' ? 'bg-white shadow-sm text-[#1e2a52]' : 'text-gray-500 hover:text-[#1e2a52]'}`}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  </button>
+                </div>
                 <input 
                   type="month" 
                   value={selectedMonth} 
@@ -132,8 +126,22 @@ export default function CustomerLedgerPage({ params }) {
                   className="bg-[#f8fafc] border border-[#eaedf3] text-[#1e2a52] font-bold rounded-lg px-4 py-2.5 text-sm outline-none focus:border-indigo-500 transition-colors shadow-sm cursor-pointer w-full sm:w-auto"
                 />
                 <button 
+                  onClick={() => router.push(`/dashboard/customers/${currentCustomer.id}/invoice?month=${selectedMonth}`)}
+                  className="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 px-5 py-2.5 rounded-lg font-bold shadow-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap w-full sm:w-auto"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                  Generate Invoice ({new Date(selectedMonth + '-01').toLocaleString('default', { month: 'short', year: 'numeric' })})
+                </button>
+                <button 
                   onClick={() => {
-                    setLedgerForm(prev => ({ ...prev, date: todayDate || new Date().toISOString().split('T')[0] }));
+                    setLedgerForm({ 
+                      date: todayDate || new Date().toISOString().split('T')[0],
+                      bottleType: currentCustomer.bottleType,
+                      rate: currentCustomer.rate,
+                      delivered: '',
+                      emptyReturned: '',
+                      payment: ''
+                    });
                     setIsRecordModalOpen(true);
                   }}
                   className="text-white px-5 py-2.5 rounded-lg font-semibold shadow-md transition-all hover:opacity-90 flex items-center justify-center gap-2 whitespace-nowrap w-full sm:w-auto"
@@ -145,8 +153,9 @@ export default function CustomerLedgerPage({ params }) {
               </div>
             </div>
 
-            {/* Calendar View */}
-            <div className="bg-white rounded-xl border border-[#eaedf3] shadow-sm overflow-hidden flex flex-col">
+            {historyView === 'grid' ? (
+              /* Calendar View */
+              <div className="bg-white rounded-xl border border-[#eaedf3] shadow-sm overflow-hidden flex flex-col">
               <div className="bg-[#f8fafc] overflow-x-auto">
                 <div className="min-w-[700px] pb-4 sm:pb-6">
                 {/* Weekday Headers */}
@@ -177,18 +186,39 @@ export default function CustomerLedgerPage({ params }) {
                       const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
                       const dayRecords = filteredRecords.filter(r => r.date === dateStr);
                       
-                      const delivered = dayRecords.reduce((sum, r) => sum + (Number(r.delivered) || 0), 0);
-                      const empty = dayRecords.reduce((sum, r) => sum + (Number(r.emptyReturned) || 0), 0);
+                      const deliveriesByType = dayRecords.reduce((acc, r) => {
+                        if (Number(r.delivered) > 0) {
+                          const type = r.bottleType || currentCustomer.bottleType || 'Bottle';
+                          acc[type] = (acc[type] || 0) + Number(r.delivered);
+                        }
+                        return acc;
+                      }, {});
+                      
+                      const emptiesByType = dayRecords.reduce((acc, r) => {
+                        if (Number(r.emptyReturned) > 0) {
+                          const type = r.bottleType || currentCustomer.bottleType || 'Bottle';
+                          acc[type] = (acc[type] || 0) + Number(r.emptyReturned);
+                        }
+                        return acc;
+                      }, {});
+                      
                       const payment = dayRecords.reduce((sum, r) => sum + (Number(r.payment) || 0), 0);
                       
-                      const hasData = delivered > 0 || empty > 0 || payment > 0;
+                      const hasData = Object.keys(deliveriesByType).length > 0 || Object.keys(emptiesByType).length > 0 || payment > 0;
                       const isToday = dateStr === todayDate;
 
                       cells.push(
                         <div 
                           key={i} 
                           onClick={() => {
-                            setLedgerForm(prev => ({ ...prev, date: dateStr }));
+                            setLedgerForm({ 
+                              date: dateStr,
+                              bottleType: currentCustomer.bottleType,
+                              rate: currentCustomer.rate,
+                              delivered: '',
+                              emptyReturned: '',
+                              payment: ''
+                            });
                             setIsRecordModalOpen(true);
                           }}
                           className={`bg-white border rounded-xl p-2 sm:p-3 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all relative group cursor-pointer flex flex-col min-h-[100px] sm:min-h-[130px] ${isToday ? 'border-indigo-400 bg-indigo-50/30' : 'border-[#eaedf3] hover:border-indigo-300'}`}
@@ -204,18 +234,18 @@ export default function CustomerLedgerPage({ params }) {
                            
                            {hasData ? (
                              <div className="flex-1 flex flex-col gap-1 sm:gap-1.5 mt-auto text-[9px] sm:text-[11px]">
-                               {delivered > 0 && (
-                                 <div className="flex justify-between items-center bg-blue-50/80 px-1.5 py-1 rounded border border-blue-100/50">
-                                   <span className="text-blue-600/70 font-bold uppercase">Dlv</span>
-                                   <span className="font-black text-blue-700">{delivered}</span>
-                                 </div>
-                               )}
-                               {empty > 0 && (
-                                 <div className="flex justify-between items-center bg-gray-50 px-1.5 py-1 rounded border border-gray-200">
-                                   <span className="text-gray-500 font-bold uppercase">Emp</span>
-                                   <span className="font-black text-gray-700">{empty}</span>
-                                 </div>
-                               )}
+                                {Object.entries(deliveriesByType).map(([type, qty]) => (
+                                  <div key={`dlv-${type}`} className="flex justify-between items-center bg-blue-50/80 px-1.5 py-1 rounded border border-blue-100/50" title={`Delivered: ${type}`}>
+                                    <span className="text-blue-600/80 font-bold uppercase truncate max-w-[65%] text-[8px] sm:text-[10px]">{type.replace(' Water Bottle', '').replace(' Jar', '')} (D)</span>
+                                    <span className="font-black text-blue-700">{qty}</span>
+                                  </div>
+                                ))}
+                                {Object.entries(emptiesByType).map(([type, qty]) => (
+                                  <div key={`emp-${type}`} className="flex justify-between items-center bg-gray-50 px-1.5 py-1 rounded border border-gray-200" title={`Empty: ${type}`}>
+                                    <span className="text-gray-500 font-bold uppercase truncate max-w-[65%] text-[8px] sm:text-[10px]">{type.replace(' Water Bottle', '').replace(' Jar', '')} (E)</span>
+                                    <span className="font-black text-gray-700">{qty}</span>
+                                  </div>
+                                ))}
                                {payment > 0 && (
                                  <div className="flex justify-between items-center bg-green-50/80 px-1.5 py-1 rounded border border-green-100/50">
                                    <span className="text-green-600/70 font-bold uppercase">Paid</span>
@@ -242,6 +272,47 @@ export default function CustomerLedgerPage({ params }) {
               </div>
             </div>
 
+            ) : (
+              /* Transaction History Table */
+              <div className="bg-white rounded-xl border border-[#eaedf3] shadow-sm overflow-hidden flex flex-col">
+                <div className="p-4 sm:p-5 border-b border-[#eaedf3]">
+                  <h3 className="text-lg font-bold text-[#1e2a52] m-0">Transaction History ({selectedMonth})</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                      <tr style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
+                        <th className="py-3 px-6 font-bold text-sm">Date</th>
+                        <th className="py-3 px-6 font-bold text-sm">Bottle Type</th>
+                        <th className="py-3 px-6 font-bold text-sm text-center">Rate</th>
+                        <th className="py-3 px-6 font-bold text-sm text-center">Delivered</th>
+                        <th className="py-3 px-6 font-bold text-sm text-center">Empty</th>
+                        <th className="py-3 px-6 font-bold text-sm text-center">Payment</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredRecords.length > 0 ? [...filteredRecords].sort((a,b) => new Date(b.date) - new Date(a.date)).map(record => (
+                        <tr key={record.id} className="border-b border-[#eaedf3] hover:bg-[#f8fafc] transition-colors">
+                          <td className="py-3 px-6 font-semibold text-[#1e2a52]">{record.date}</td>
+                          <td className="py-3 px-6">
+                             <span className={`px-2 py-1 rounded-md text-xs font-semibold ${getBottleColor(record.bottleType || currentCustomer.bottleType)}`}>{record.bottleType || currentCustomer.bottleType || '-'}</span>
+                          </td>
+                          <td className="py-3 px-6 text-[#1e2a52] font-medium text-center text-sm">
+                             ₹{record.rate !== undefined ? record.rate : currentCustomer.rate}
+                          </td>
+                          <td className="py-3 px-6 text-center text-blue-600 font-bold">{record.delivered || '-'}</td>
+                          <td className="py-3 px-6 text-center text-gray-500 font-bold">{record.emptyReturned || '-'}</td>
+                          <td className="py-3 px-6 text-center text-green-600 font-bold">{record.payment ? `₹${record.payment}` : '-'}</td>
+                        </tr>
+                      )) : (
+                        <tr><td colSpan="6" className="py-8 text-center text-[#828a9a]">No records found for this month.</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
       </div>
@@ -259,21 +330,47 @@ export default function CustomerLedgerPage({ params }) {
             <form onSubmit={handleAddRecord} className="p-6 space-y-5">
               <div>
                 <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Date</label>
-                <input required type="date" value={ledgerForm.date} onChange={(e) => setLedgerForm({...ledgerForm, date: e.target.value})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all" />
+                <input required type="date" value={ledgerForm.date} onChange={(e) => setLedgerForm({...ledgerForm, date: e.target.value})} className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all bg-white hover:border-gray-300" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Bottle Type</label>
+                  <select 
+                    value={ledgerForm.bottleType} 
+                    onChange={(e) => {
+                      const selectedType = e.target.value;
+                      const selectedBottle = availableBottleTypes.find(b => b.type === selectedType);
+                      setLedgerForm({...ledgerForm, bottleType: selectedType, rate: selectedBottle ? selectedBottle.rate : ledgerForm.rate});
+                    }} 
+                    className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all bg-white hover:border-gray-300 appearance-none"
+                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundPosition: 'right 12px center', backgroundRepeat: 'no-repeat', backgroundSize: '16px' }}
+                  >
+                    {availableBottleTypes.map(bottle => (
+                      <option key={bottle.type} value={bottle.type}>{bottle.type}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Rate (₹)</label>
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ledgerForm.rate} onChange={(e) => setLedgerForm({...ledgerForm, rate: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all bg-[#f8fafc]" />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Delivered (Qty)</label>
-                  <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.delivered} onChange={(e) => setLedgerForm({...ledgerForm, delivered: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-blue-50/50" />
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ledgerForm.delivered} onChange={(e) => setLedgerForm({...ledgerForm, delivered: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all bg-white hover:border-gray-300" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Empty Received</label>
-                  <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.emptyReturned} onChange={(e) => setLedgerForm({...ledgerForm, emptyReturned: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-gray-50/50" />
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ledgerForm.emptyReturned} onChange={(e) => setLedgerForm({...ledgerForm, emptyReturned: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all bg-white hover:border-gray-300" />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Payment Received (₹)</label>
-                <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.payment} onChange={(e) => setLedgerForm({...ledgerForm, payment: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-green-50/50" />
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₹</span>
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ledgerForm.payment} onChange={(e) => setLedgerForm({...ledgerForm, payment: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-gray-200 rounded-xl p-3 pl-8 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all bg-white hover:border-gray-300" />
+                </div>
               </div>
               
               <div className="flex items-center justify-end gap-3 pt-5 border-t border-[#eaedf3] mt-6">

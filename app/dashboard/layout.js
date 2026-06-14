@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 import { CustomerProvider } from '../context/CustomerContext';
+import GlobalHeader from './GlobalHeader';
 
 export default function DashboardLayout({ children }) {
   const router = useRouter();
@@ -134,47 +135,12 @@ export default function DashboardLayout({ children }) {
       <div className="flex-1 flex flex-col h-screen overflow-y-auto">
 
         {/* Header */}
-        <div 
-          className="h-[70px] min-h-[70px] border-b border-white/10 flex items-center justify-between px-4 md:px-8 font-semibold text-white sticky top-0 z-10 transition-colors duration-300"
-          style={{ backgroundColor: 'var(--primary)' }}
-        >
-          <div className="flex items-center gap-4">
-            {/* Desktop Hamburger */}
-            <button 
-              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              className="hidden md:block p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
-            </button>
-            {/* Mobile Hamburger */}
-            <button 
-              onClick={() => setIsMobileSidebarOpen(true)}
-              className="md:hidden p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
-            </button>
-            <div>{pathname === '/dashboard' ? 'Overview' : pathname === '/dashboard/appearance' ? 'Appearance' : pathname === '/dashboard/settings' ? 'Settings' : 'Customer Management'}</div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="bg-white text-red-500 border-none px-4 py-2 rounded-lg cursor-pointer font-medium flex items-center gap-2 transition-colors hover:bg-red-50 shadow-sm"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-            Logout
-          </button>
-        </div>
+        <GlobalHeader 
+          isSidebarCollapsed={isSidebarCollapsed} 
+          setIsSidebarCollapsed={setIsSidebarCollapsed} 
+          setIsMobileSidebarOpen={setIsMobileSidebarOpen} 
+          handleLogout={handleLogout} 
+        />
 
         {/* Content Area */}
         <div className="p-4 md:p-8">

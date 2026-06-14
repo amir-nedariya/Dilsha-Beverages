@@ -6,9 +6,9 @@ const initialCustomers = [
   { 
     id: 1, name: 'Rahul Sharma', mobile: '+91 9876543210', email: 'rahul@example.com', address: '123 Main St, Mumbai', bottleType: '20L Jar', rate: 40, 
     records: [
-      { id: 101, date: '2026-06-01', delivered: 2, emptyReturned: 2, payment: 0 },
-      { id: 102, date: '2026-06-05', delivered: 3, emptyReturned: 2, payment: 0 },
-      { id: 103, date: '2026-06-10', delivered: 0, emptyReturned: 0, payment: 200 }
+      { id: 101, date: '2026-06-01', bottleType: '20L Jar', rate: 40, delivered: 2, emptyReturned: 2, payment: 0 },
+      { id: 102, date: '2026-06-05', bottleType: '20L Jar', rate: 40, delivered: 3, emptyReturned: 2, payment: 0 },
+      { id: 103, date: '2026-06-10', bottleType: '20L Jar', rate: 40, delivered: 0, emptyReturned: 0, payment: 200 }
     ] 
   },
   { id: 2, name: 'Priya Patel', mobile: '+91 8765432109', email: 'priya@example.com', address: '456 Park Ave, Delhi', bottleType: '1L Water Bottle', rate: 15, records: [] },
