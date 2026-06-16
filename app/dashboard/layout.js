@@ -95,6 +95,28 @@ export default function DashboardLayout({ children }) {
           </li>
           <li>
             <Link 
+              href="/dashboard/daily-entry"
+              onClick={() => setIsMobileSidebarOpen(false)}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center pl-0' : 'gap-3 pl-4'} py-3 font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/daily-entry' ? 'nav-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent rounded-lg mr-4'}`}
+              title="Daily Entry"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <path d="M8 14h.01"></path>
+                <path d="M12 14h.01"></path>
+                <path d="M16 14h.01"></path>
+                <path d="M8 18h.01"></path>
+                <path d="M12 18h.01"></path>
+                <path d="M16 18h.01"></path>
+              </svg>
+              {!isSidebarCollapsed && <span className="whitespace-nowrap transition-opacity duration-300">Daily Entry</span>}
+            </Link>
+          </li>
+          <li>
+            <Link 
               href="/dashboard/appearance"
               onClick={() => setIsMobileSidebarOpen(false)}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center pl-0' : 'gap-3 pl-4'} py-3 font-medium transition-all duration-200 cursor-pointer border-none text-left ${pathname === '/dashboard/appearance' ? 'nav-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white bg-transparent rounded-lg mr-4'}`}

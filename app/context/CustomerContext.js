@@ -19,6 +19,7 @@ export const CustomerContext = createContext();
 
 export function CustomerProvider({ children }) {
   const [customers, setCustomers] = useState(initialCustomers);
+  const [globalBottleTypeFilter, setGlobalBottleTypeFilter] = useState('All Customers');
 
   const addCustomer = (customer) => {
     setCustomers(prev => [...prev, { ...customer, id: Date.now(), records: [] }]);
@@ -59,8 +60,25 @@ export function CustomerProvider({ children }) {
     }));
   };
 
+  const bulkAddRecords = (bulkData) => {
+    setCustomers(prev => {
+      const recordsByCustomer = {};
+      bulkData.forEach(({ customerId, record }) => {
+        if (!recordsByCustomer[customerId]) recordsByCustomer[customerId] = [];
+        recordsByCustomer[customerId].push({ ...record, id: Date.now() + Math.random() });
+      });
+
+      return prev.map(c => {
+        if (recordsByCustomer[c.id]) {
+          return { ...c, records: [...(c.records || []), ...recordsByCustomer[c.id]] };
+        }
+        return c;
+      });
+    });
+  };
+
   return (
-    <CustomerContext.Provider value={{ customers, setCustomers, addCustomer, updateCustomer, deleteCustomer, addRecord, updateRecord, deleteRecord }}>
+    <CustomerContext.Provider value={{ customers, setCustomers, addCustomer, updateCustomer, deleteCustomer, addRecord, updateRecord, deleteRecord, bulkAddRecords, globalBottleTypeFilter, setGlobalBottleTypeFilter }}>
       {children}
     </CustomerContext.Provider>
   );

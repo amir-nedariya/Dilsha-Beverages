@@ -42,7 +42,12 @@ export default function GlobalHeader({ isSidebarCollapsed, setIsSidebarCollapsed
   }
 
   if (!titleContent) {
-    titleContent = <div className="truncate shrink-0 text-lg">{pathname === '/dashboard' ? 'Overview' : pathname === '/dashboard/appearance' ? 'Appearance' : pathname === '/dashboard/settings' ? 'Settings' : 'Customer Management'}</div>;
+    const pageTitle = pathname === '/dashboard' ? 'Overview' : 
+                      pathname === '/dashboard/appearance' ? 'Appearance' : 
+                      pathname === '/dashboard/settings' ? 'Settings' : 
+                      pathname === '/dashboard/daily-entry' ? 'Daily Bulk Entry' :
+                      'Customer Management';
+    titleContent = <div className="truncate shrink-0 text-lg font-bold">{pageTitle}</div>;
   }
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 export default function SettingsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -61,6 +62,7 @@ export default function SettingsPage() {
   const confirmDelete = () => {
     if (deleteInput === deleteCode && currentBottle) {
       setBottleTypes(bottleTypes.filter(b => b.id !== currentBottle.id));
+      toast.success('Bottle type deleted successfully');
       setIsDeleteModalOpen(false);
       setCurrentBottle(null);
     }
@@ -70,8 +72,10 @@ export default function SettingsPage() {
     e.preventDefault();
     if (currentBottle) {
       setBottleTypes(bottleTypes.map(b => b.id === currentBottle.id ? { ...b, type: formData.type, rate: formData.rate, updatedBy: 'Admin' } : b));
+      toast.success('Bottle type updated successfully');
     } else {
       setBottleTypes([...bottleTypes, { id: Date.now(), type: formData.type, rate: formData.rate, createdBy: 'Admin', updatedBy: '-' }]);
+      toast.success('Bottle type added successfully');
     }
     setIsModalOpen(false);
   };

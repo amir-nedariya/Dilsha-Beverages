@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCustomerContext } from '../context/CustomerContext';
+import toast from 'react-hot-toast';
 
 const getBottleColor = (type) => {
   if (!type) return 'bg-gray-50 text-gray-600';
@@ -21,8 +22,10 @@ const availableBottleTypes = [
 
 export default function CustomerManagement() {
   const router = useRouter();
-  const { customers, addCustomer, updateCustomer, deleteCustomer } = useCustomerContext();
+  const { customers, addCustomer, updateCustomer, deleteCustomer, globalBottleTypeFilter, setGlobalBottleTypeFilter } = useCustomerContext();
   const [searchQuery, setSearchQuery] = useState('');
+
+  const uniqueBottleTypes = ['All Customers', ...new Set(customers.map(c => c.bottleType).filter(Boolean))];
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -40,10 +43,11 @@ export default function CustomerManagement() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredCustomers = customers.filter(c =>
-    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.mobile.includes(searchQuery)
-  );
+  const filteredCustomers = customers.filter(c => {
+    const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) || c.mobile.includes(searchQuery);
+    const matchesBottle = globalBottleTypeFilter === 'All Customers' || c.bottleType === globalBottleTypeFilter;
+    return matchesSearch && matchesBottle;
+  });
 
   const itemsPerPage = 10;
   const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
@@ -77,6 +81,7 @@ export default function CustomerManagement() {
   const confirmDelete = () => {
     if (deleteInput === deleteCode && customerToDelete) {
       deleteCustomer(customerToDelete.id);
+      toast.success('Customer deleted successfully');
       setIsDeleteModalOpen(false);
       setCustomerToDelete(null);
     }
@@ -86,8 +91,10 @@ export default function CustomerManagement() {
     e.preventDefault();
     if (currentCustomer) {
       updateCustomer(currentCustomer.id, formData);
+      toast.success('Customer updated successfully');
     } else {
       addCustomer(formData);
+      toast.success('Customer added successfully');
     }
     setIsModalOpen(false);
   };
@@ -116,6 +123,18 @@ export default function CustomerManagement() {
               className="w-full bg-transparent border-none outline-none text-[#1e2a52] placeholder-[#828a9a] text-sm"
             />
           </div>
+
+          {/* Bottle Type Filter */}
+          <select 
+            value={globalBottleTypeFilter}
+            onChange={(e) => { setGlobalBottleTypeFilter(e.target.value); setCurrentPage(1); }}
+            className="bg-white border border-[#eaedf3] text-[#1e2a52] font-semibold rounded-lg px-4 py-2.5 text-sm outline-none shadow-sm cursor-pointer transition-all appearance-none pr-10 w-full sm:w-auto shrink-0"
+            style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23828a9a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1rem' }}
+          >
+            {uniqueBottleTypes.map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
 
           {/* Add Button */}
           <button
