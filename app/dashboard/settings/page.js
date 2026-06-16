@@ -184,31 +184,33 @@ export default function SettingsPage() {
       {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-[#eaedf3] flex items-center justify-between">
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[85vh]">
+            <div className="p-6 border-b border-[#eaedf3] flex items-center justify-between shrink-0">
               <h3 className="text-xl font-bold text-[#1e2a52] m-0">{currentBottle ? 'Edit Bottle Type' : 'Add Bottle Type'}</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-[#828a9a] hover:text-[#1e2a52] transition-colors">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6">
+            <form onSubmit={handleSave} className="flex flex-col overflow-hidden">
+              <div className="p-6 overflow-y-auto theme-scrollbar">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Bottle Type Name *</label>
-                  <input required type="text" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="e.g. 20L Jar" />
+                  <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Bottle Type Name <span className="text-red-500">*</span></label>
+                  <input required type="text" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all" placeholder="e.g. 20L Jar" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Rate (₹) *</label>
-                  <input required type="text" inputMode="numeric" pattern="[0-9]*" value={formData.rate} onChange={(e) => setFormData({ ...formData, rate: e.target.value.replace(/[^0-9]/g, '') })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="e.g. 40" />
+                  <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Rate (₹) <span className="text-red-500">*</span></label>
+                  <input required type="text" inputMode="numeric" pattern="[0-9]*" value={formData.rate} onChange={(e) => setFormData({ ...formData, rate: e.target.value.replace(/[^0-9]/g, '') })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all" placeholder="e.g. 40" />
                 </div>
               </div>
+              </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#eaedf3]">
+              <div className="flex items-center justify-end gap-3 p-6 pt-4 border-t border-[#eaedf3] shrink-0">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-lg font-medium text-[#828a9a] hover:bg-gray-100 transition-colors">Cancel</button>
                 <button
                   type="submit"
-                  className="text-white px-5 py-2.5 rounded-lg font-medium shadow-md transition-all hover:opacity-90 hover:-translate-y-0.5"
+                  className="text-white px-5 py-2.5 rounded-lg font-semibold shadow-md transition-all hover:opacity-90 hover:-translate-y-0.5"
                   style={{ backgroundColor: 'var(--primary)' }}
                 >
                   {currentBottle ? 'Update Bottle' : 'Save Bottle'}

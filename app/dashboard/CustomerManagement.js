@@ -23,7 +23,7 @@ export default function CustomerManagement() {
   const router = useRouter();
   const { customers, addCustomer, updateCustomer, deleteCustomer } = useCustomerContext();
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
@@ -32,7 +32,7 @@ export default function CustomerManagement() {
   const [deleteInput, setDeleteInput] = useState('');
   const [deleteCode, setDeleteCode] = useState('');
   const [currentCustomer, setCurrentCustomer] = useState(null);
-  
+
   // Form state
   const [formData, setFormData] = useState({
     name: '', mobile: '', email: '', address: '', bottleType: availableBottleTypes[0].type, rate: availableBottleTypes[0].rate
@@ -40,8 +40,8 @@ export default function CustomerManagement() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredCustomers = customers.filter(c => 
-    c.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+  const filteredCustomers = customers.filter(c =>
+    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.mobile.includes(searchQuery)
   );
 
@@ -84,7 +84,7 @@ export default function CustomerManagement() {
 
   const handleSave = (e) => {
     e.preventDefault();
-    if(currentCustomer) {
+    if (currentCustomer) {
       updateCustomer(currentCustomer.id, formData);
     } else {
       addCustomer(formData);
@@ -96,11 +96,11 @@ export default function CustomerManagement() {
 
   return (
     <div className="flex flex-col gap-6 relative">
-      
+
       {/* Header, Search & Actions */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h2 className="text-2xl font-bold text-[#1e2a52] m-0 whitespace-nowrap">Customer Management</h2>
-        
+
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
           {/* Search */}
           <div className="bg-white px-4 py-2.5 rounded-lg border border-[#eaedf3] shadow-sm flex items-center gap-3 w-full sm:w-[300px]">
@@ -108,9 +108,9 @@ export default function CustomerManagement() {
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input 
-              type="text" 
-              placeholder="Search customers..." 
+            <input
+              type="text"
+              placeholder="Search customers..."
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               className="w-full bg-transparent border-none outline-none text-[#1e2a52] placeholder-[#828a9a] text-sm"
@@ -118,7 +118,7 @@ export default function CustomerManagement() {
           </div>
 
           {/* Add Button */}
-          <button 
+          <button
             onClick={openAddModal}
             className="text-white px-5 py-2.5 rounded-lg font-medium shadow-md transition-all hover:opacity-90 hover:-translate-y-0.5 whitespace-nowrap w-full sm:w-auto"
             style={{ backgroundColor: 'var(--primary)' }}
@@ -143,8 +143,8 @@ export default function CustomerManagement() {
             </thead>
             <tbody>
               {currentItems.length > 0 ? currentItems.map(customer => (
-                <tr 
-                  key={customer.id} 
+                <tr
+                  key={customer.id}
                   onClick={() => openLedgerModal(customer)}
                   className="border-b border-[#eaedf3] hover:bg-[#f8fafc] transition-colors cursor-pointer"
                 >
@@ -190,7 +190,7 @@ export default function CustomerManagement() {
         <div className="p-4 border-t border-[#eaedf3] flex flex-col sm:flex-row items-center justify-between sm:justify-end gap-4 text-sm text-[#828a9a] bg-white rounded-b-xl">
           <span>{filteredCustomers.length > 0 ? indexOfFirstItem + 1 : 0} to {Math.min(indexOfLastItem, filteredCustomers.length)} of {filteredCustomers.length}</span>
           <div className="flex items-center gap-3">
-            <button 
+            <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
               className="p-1.5 rounded-lg border border-[#eaedf3] hover:bg-gray-50 text-[#1e2a52] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
@@ -198,7 +198,7 @@ export default function CustomerManagement() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
             <span className="font-semibold text-[#1e2a52]">Page {currentPage} of {Math.max(1, totalPages)}</span>
-            <button 
+            <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages || totalPages === 0}
               className="p-1.5 rounded-lg border border-[#eaedf3] hover:bg-gray-50 text-[#1e2a52] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
@@ -212,58 +212,60 @@ export default function CustomerManagement() {
       {/* Add/Edit Customer Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-[#eaedf3] flex items-center justify-between">
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[85vh]">
+            <div className="p-6 border-b border-[#eaedf3] flex items-center justify-between shrink-0">
               <h3 className="text-xl font-bold text-[#1e2a52] m-0">{currentCustomer ? 'Edit Customer' : 'Add New Customer'}</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-[#828a9a] hover:text-[#1e2a52] transition-colors">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
-            
-            <form onSubmit={handleSave} className="p-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-                <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Full Name</label>
-                  <input required type="text" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="Enter name" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Mobile Number</label>
-                  <input required type="text" value={formData.mobile} onChange={(e) => setFormData({...formData, mobile: e.target.value})} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="+91 0000000000" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Email Address</label>
-                  <input type="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="email@example.com" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Full Address</label>
-                  <textarea required value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all resize-none h-24" placeholder="Enter full delivery address"></textarea>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Bottle Type</label>
-                  <select 
-                    value={formData.bottleType} 
-                    onChange={(e) => {
-                      const selectedType = e.target.value;
-                      const selectedBottle = availableBottleTypes.find(b => b.type === selectedType);
-                      setFormData({...formData, bottleType: selectedType, rate: selectedBottle ? selectedBottle.rate : formData.rate});
-                    }} 
-                    className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all bg-white"
-                  >
-                    {availableBottleTypes.map(bottle => (
-                      <option key={bottle.type} value={bottle.type}>{bottle.type}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-2">Rate (₹) / Liter</label>
-                  <input readOnly type="number" value={formData.rate} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm bg-gray-50 text-[#828a9a] cursor-not-allowed outline-none transition-all" placeholder="Auto-filled rate" />
+
+            <form onSubmit={handleSave} className="flex flex-col overflow-hidden">
+              <div className="p-6 overflow-y-auto theme-scrollbar">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Full Name <span className="text-red-500">*</span></label>
+                    <input required type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all" placeholder="Ente Customer name" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Mobile Number <span className="text-red-500">*</span></label>
+                    <input required type="text" value={formData.mobile} onChange={(e) => setFormData({ ...formData, mobile: e.target.value })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all" placeholder="+91 1234567890" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Email Address</label>
+                    <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all" placeholder="Customer@gmail.com" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Full Address <span className="text-red-500">*</span></label>
+                    <textarea required value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all resize-none h-24 theme-scrollbar" placeholder="Enter full delivery address"></textarea>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Bottle Type <span className="text-red-500">*</span></label>
+                    <select
+                      value={formData.bottleType}
+                      onChange={(e) => {
+                        const selectedType = e.target.value;
+                        const selectedBottle = availableBottleTypes.find(b => b.type === selectedType);
+                        setFormData({ ...formData, bottleType: selectedType, rate: selectedBottle ? selectedBottle.rate : formData.rate });
+                      }}
+                      className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none theme-input transition-all bg-white"
+                    >
+                      {availableBottleTypes.map(bottle => (
+                        <option key={bottle.type} value={bottle.type}>{bottle.type}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-[#1e2a52] mb-2">Rate (₹) / Liter</label>
+                    <input readOnly type="number" value={formData.rate} className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm bg-gray-50 text-[#828a9a] cursor-not-allowed outline-none transition-all" placeholder="Auto-filled rate" />
+                  </div>
                 </div>
               </div>
-              
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#eaedf3]">
+
+              <div className="flex items-center justify-end gap-3 p-6 pt-4 border-t border-[#eaedf3] shrink-0">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-lg font-medium text-[#828a9a] hover:bg-gray-100 transition-colors">Cancel</button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="text-white px-5 py-2.5 rounded-lg font-medium shadow-md transition-all hover:opacity-90 hover:-translate-y-0.5"
                   style={{ backgroundColor: 'var(--primary)' }}
                 >
@@ -280,37 +282,39 @@ export default function CustomerManagement() {
       {/* Add Daily Record Modal */}
       {isRecordModalOpen && (
         <div className="fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-[#eaedf3] flex items-center justify-between">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[85vh]">
+            <div className="p-6 border-b border-[#eaedf3] flex items-center justify-between shrink-0">
               <h3 className="text-xl font-bold text-[#1e2a52] m-0">Add Daily Record</h3>
               <button onClick={() => setIsRecordModalOpen(false)} className="text-[#828a9a] hover:text-[#1e2a52] transition-colors">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
-            <form onSubmit={handleAddRecord} className="p-6 space-y-5">
-              <div>
-                <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Date</label>
-                <input required type="date" value={ledgerForm.date} onChange={(e) => setLedgerForm({...ledgerForm, date: e.target.value})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all" />
-              </div>
+            <form onSubmit={handleAddRecord} className="flex flex-col overflow-hidden">
+              <div className="p-6 space-y-5 overflow-y-auto theme-scrollbar">
+                <div>
+                  <label className="block text-sm font-semibold text-[#1e2a52] mb-1.5">Date <span className="text-red-500">*</span></label>
+                  <input required type="date" value={ledgerForm.date} onChange={(e) => setLedgerForm({ ...ledgerForm, date: e.target.value })} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none theme-input transition-all" />
+                </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Delivered (Qty)</label>
-                  <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.delivered} onChange={(e) => setLedgerForm({...ledgerForm, delivered: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-blue-50/50" />
+                  <label className="block text-sm font-semibold text-[#1e2a52] mb-1.5">Delivered (Qty)</label>
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.delivered} onChange={(e) => setLedgerForm({ ...ledgerForm, delivered: e.target.value.replace(/[^0-9]/g, '') })} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none theme-input transition-all bg-blue-50/50" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Empty Received</label>
-                  <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.emptyReturned} onChange={(e) => setLedgerForm({...ledgerForm, emptyReturned: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-gray-50/50" />
+                  <label className="block text-sm font-semibold text-[#1e2a52] mb-1.5">Empty Received</label>
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.emptyReturned} onChange={(e) => setLedgerForm({ ...ledgerForm, emptyReturned: e.target.value.replace(/[^0-9]/g, '') })} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none theme-input transition-all bg-gray-50/50" />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#1e2a52] mb-1.5">Payment Received (₹)</label>
-                <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.payment} onChange={(e) => setLedgerForm({...ledgerForm, payment: e.target.value.replace(/[^0-9]/g, '')})} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-green-50/50" />
+                <label className="block text-sm font-semibold text-[#1e2a52] mb-1.5">Payment Received (₹)</label>
+                <input type="text" inputMode="numeric" pattern="[0-9]*" value={ledgerForm.payment} onChange={(e) => setLedgerForm({ ...ledgerForm, payment: e.target.value.replace(/[^0-9]/g, '') })} className="w-full border border-[#eaedf3] rounded-xl p-3 text-sm outline-none theme-input transition-all bg-green-50/50" />
               </div>
-              
-              <div className="flex items-center justify-end gap-3 pt-5 border-t border-[#eaedf3] mt-6">
+              </div>
+
+              <div className="flex items-center justify-end gap-3 p-6 pt-4 border-t border-[#eaedf3] shrink-0">
                 <button type="button" onClick={() => setIsRecordModalOpen(false)} className="px-5 py-2.5 rounded-lg font-medium text-[#828a9a] hover:bg-[#f1f5ff] hover:text-[#1e2a52] transition-colors">Cancel</button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="text-white px-6 py-2.5 rounded-lg font-semibold shadow-md transition-all hover:-translate-y-0.5"
                   style={{ backgroundColor: 'var(--primary)' }}
                 >
@@ -338,31 +342,31 @@ export default function CustomerManagement() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
-            
+
             {/* Body */}
             <div className="p-6">
               <p className="text-[#64748b] text-[15px] leading-relaxed m-0 mb-4">
-                This action is <strong className="font-semibold text-[#1e2a52]">permanent</strong> and cannot be undone.<br/>
+                This action is <strong className="font-semibold text-[#1e2a52]">permanent</strong> and cannot be undone.<br />
                 Type <strong className="font-bold text-red-500">{deleteCode}</strong> to confirm.
               </p>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={deleteInput}
                 onChange={(e) => setDeleteInput(e.target.value)}
                 placeholder={`Type ${deleteCode} to confirm`}
-                className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all placeholder-[#b0b6c4]" 
+                className="w-full border border-[#eaedf3] rounded-lg p-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all placeholder-[#b0b6c4]"
               />
             </div>
-            
+
             {/* Footer */}
             <div className="bg-[#f8fafc] p-4 sm:px-6 flex items-center justify-end gap-3 border-t border-[#eaedf3]">
-              <button 
-                onClick={() => setIsDeleteModalOpen(false)} 
+              <button
+                onClick={() => setIsDeleteModalOpen(false)}
                 className="px-5 py-2.5 rounded-lg font-semibold text-[#64748b] bg-white border border-[#eaedf3] shadow-sm hover:bg-gray-50 transition-colors"
               >
                 Cancel
               </button>
-              <button 
+              <button
                 onClick={confirmDelete}
                 disabled={deleteInput !== deleteCode}
                 className={`px-6 py-2.5 rounded-lg font-semibold shadow-sm transition-colors ${deleteInput === deleteCode ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-[#fee2e2] text-[#fca5a5] cursor-not-allowed'}`}

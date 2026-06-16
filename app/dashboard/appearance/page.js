@@ -28,7 +28,7 @@ export default function AppearancePage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto flex flex-col gap-10">
+    <div className="w-full flex flex-col gap-8 md:gap-10">
       
       {/* Header */}
       <div>
@@ -72,20 +72,20 @@ export default function AppearancePage() {
         <p className="text-[#828a9a] text-sm m-0 mb-6">See how your current selections will look across the interface.</p>
         
         {/* Mock Window */}
-        <div className="bg-white rounded-2xl border border-[#eaedf3] shadow-lg overflow-hidden flex h-[260px] max-w-4xl">
+        <div className="bg-white rounded-2xl border border-[#eaedf3] shadow-lg overflow-hidden flex flex-col sm:flex-row h-auto sm:h-[260px] w-full">
           {/* Mock Sidebar */}
           <div 
-            className="w-[160px] flex-shrink-0 flex flex-col gap-3 p-4 transition-colors duration-300"
+            className="w-full sm:w-[160px] flex-shrink-0 flex flex-row sm:flex-col items-center sm:items-stretch gap-3 p-4 transition-colors duration-300"
             style={{ backgroundColor: selectedTheme.color }}
           >
             {/* Logo area */}
             <div className="w-8 h-8 rounded-xl bg-white/20 mb-3"></div>
             {/* Nav items */}
-            <div className="w-full h-6 rounded bg-white/30"></div>
-            <div className="w-full h-6 rounded bg-white/10"></div>
-            <div className="w-2/3 h-6 rounded bg-white/10"></div>
+            <div className="hidden sm:block w-full h-6 rounded bg-white/30"></div>
+            <div className="hidden sm:block w-full h-6 rounded bg-white/10"></div>
+            <div className="hidden sm:block w-2/3 h-6 rounded bg-white/10"></div>
             
-            <div className="w-8 h-8 rounded-full bg-white/20 mt-auto"></div>
+            <div className="w-8 h-8 rounded-full bg-white/20 sm:mt-auto ml-auto sm:ml-0"></div>
           </div>
           
           {/* Mock Main Content */}

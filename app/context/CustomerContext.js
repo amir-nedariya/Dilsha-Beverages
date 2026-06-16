@@ -41,8 +41,26 @@ export function CustomerProvider({ children }) {
     }));
   };
 
+  const updateRecord = (customerId, recordId, updatedRecord) => {
+    setCustomers(prev => prev.map(c => {
+      if (c.id === customerId) {
+        return { ...c, records: c.records.map(r => r.id === recordId ? { ...r, ...updatedRecord } : r) };
+      }
+      return c;
+    }));
+  };
+
+  const deleteRecord = (customerId, recordId) => {
+    setCustomers(prev => prev.map(c => {
+      if (c.id === customerId) {
+        return { ...c, records: c.records.filter(r => r.id !== recordId) };
+      }
+      return c;
+    }));
+  };
+
   return (
-    <CustomerContext.Provider value={{ customers, setCustomers, addCustomer, updateCustomer, deleteCustomer, addRecord }}>
+    <CustomerContext.Provider value={{ customers, setCustomers, addCustomer, updateCustomer, deleteCustomer, addRecord, updateRecord, deleteRecord }}>
       {children}
     </CustomerContext.Provider>
   );
