@@ -50,8 +50,10 @@ export default function CustomerLedgerPage({ params }) {
       return;
     }
     const d = new Date().toISOString();
-    setSelectedMonth(d.slice(0, 7));
-    setTodayDate(d.split('T')[0]);
+    setTimeout(() => {
+      setSelectedMonth(d.slice(0, 7));
+      setTodayDate(d.split('T')[0]);
+    }, 0);
   }, [currentCustomer, router]);
 
   const handlePrevMonth = () => {

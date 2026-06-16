@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }) {
     if (!localStorage.getItem('token')) {
       router.push('/login');
     } else {
-      setIsLoaded(true);
+      setTimeout(() => setIsLoaded(true), 0);
     }
   }, [router]);
 

@@ -40,7 +40,8 @@ export function ThemeProvider({ children }) {
     const saved = localStorage.getItem('app_theme');
     if (saved) {
       try {
-        setThemeState(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        setTimeout(() => setThemeState(parsed), 0);
       } catch (e) { }
     }
   }, []);

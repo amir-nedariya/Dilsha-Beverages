@@ -19,7 +19,7 @@ export default function DailyEntryPage() {
   // Initialize selected date to today
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
-    setSelectedDate(today);
+    setTimeout(() => setSelectedDate(today), 0);
   }, []);
 
   const handleEntryChange = (customerId, field, value) => {
@@ -325,7 +325,7 @@ export default function DailyEntryPage() {
       {/* Footer hint */}
       <div className="flex items-center gap-2 text-sm font-semibold text-[#828a9a] px-2">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-        <span>Pro Tip: Use the 'Tab' key on your keyboard to quickly jump to the next input box.</span>
+        <span>Pro Tip: Use the &apos;Tab&apos; key on your keyboard to quickly jump to the next input box.</span>
       </div>
 
       {/* Bulk Update Modal */}

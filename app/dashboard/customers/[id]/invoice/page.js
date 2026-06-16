@@ -19,14 +19,14 @@ export default function InvoicePage() {
     
     if (customerId && customers) {
       const customer = customers.find(c => c.id.toString() === customerId);
-      setCurrentCustomer(customer);
+      setTimeout(() => setCurrentCustomer(customer), 0);
     }
     
     if (monthQuery) {
-      setSelectedMonth(monthQuery);
+      setTimeout(() => setSelectedMonth(monthQuery), 0);
     } else {
       const d = new Date().toISOString();
-      setSelectedMonth(d.slice(0, 7));
+      setTimeout(() => setSelectedMonth(d.slice(0, 7)), 0);
     }
   }, [params, searchParams, customers]);
 
